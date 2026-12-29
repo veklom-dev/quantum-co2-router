@@ -557,7 +557,7 @@ export async function generateEvidencePack(options: CliOptions, repoRoot: string
         exitCode: null,
         durationMs: 0,
         summary:
-          'BLOCKED: Sandbox network offline (ENOTFOUND) and third-party registrar DNS still points co2router.com / api.co2router.com to offline Hetzner IP 5.78.135.11.',
+          'BLOCKED: Sandbox network offline (ENOTFOUND) and third-party registrar DNS still points co2router.com / api.co2router.com to offline Hetzner IP <REDACTED_INFRA_HOST>.',
       },
       {
         id: 'LIVE-VERCEL-PROBES',
@@ -650,8 +650,8 @@ function renderMarkdown(input: {
     '   - **R3**: Residual SaaS surface removal, worker startup isolation, `/internal/v1/health` readiness consolidation, and internal contract test closure.',
     '   - **R4**: 4 water provenance hash mismatches (`water:verify-provenance` vs `data/normalized/water/manifest.json`), `SEKED_INTERNAL_V1` governance enforcement, hash-chained traces, deterministic replay, and signed event outbox.',
     '2. **Live Production & External Registrar DNS**:',
-    '   - Third-party registrar cutover of `co2router.com`, `www.co2router.com`, and `api.co2router.com` away from offline Hetzner IP `5.78.135.11` (`docs/DNS_CUTOVER_RUNBOOK.md`).',
-    '   - Removal of `http://5.78.135.11:8000` from `.env.vercel.production` / Vercel Production env and `.do/app.yaml` once live `ecobe-engine` URL is provisioned.',
+    '   - Third-party registrar cutover of `co2router.com`, `www.co2router.com`, and `api.co2router.com` away from offline Hetzner IP `<REDACTED_INFRA_HOST>` (`docs/DNS_CUTOVER_RUNBOOK.md`).',
+    '   - Removal of `http://<REDACTED_INFRA_HOST>:8000` from `.env.vercel.production` / Vercel Production env and `.do/app.yaml` once live `ecobe-engine` URL is provisioned.',
     '   - Live probes against `https://ecobe-mvp.vercel.app`, `https://co2router.com`, `https://api.co2router.com`, `scripts/halogrid-release-audit.mjs`, and `.github/workflows/live-smoke.yml`.',
     '3. **Offline Sandbox Build Constraints**:',
     '   - `co2router-site` `npm run build` (`next build`) requires outbound access to `fonts.googleapis.com` for `next/font/google` (`Space Grotesk`).',

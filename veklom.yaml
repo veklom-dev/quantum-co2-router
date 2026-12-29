@@ -1,10 +1,3 @@
-# ============================================================
-# VEKLOM CORPORATE REPOSITORY MANIFEST
-# Standard: VGS-004 Corporate Release Gate v1.0
-# Descriptive metadata only; approved_for_publication stays false
-# until formal legal, security, and corporate sign-off.
-# ============================================================
-
 schema:
   id: VGS-004
   version: 1.0.0
@@ -34,12 +27,14 @@ product:
   slug: quantum-co2-router
   division: Governed Compute & Environmental Control Plane
   category: Pre-Execution Environmental & Quantum Workload Authorization
-  summary: Deterministic pre-execution MCP broker and control plane for carbon, water, latency, cost, and optical-link workload
-    authorization.
-  description: 'Quantum CO2 Router (ecobe-mvp) is the Model Context Protocol (MCP) broker and adapter layer between public
-    frontends/orchestrators and the protected ecobe-engine core. It enforces five binding actions (run_now, reroute, delay,
-    throttle, deny) with fail-closed circuit breakers, offline portable MCP bundles, Kubernetes/GitLab/ Quantum thin adapters,
-    and reproducible mathematical verification gates.
+  summary: Deterministic pre-execution MCP broker and control plane for carbon, water,
+    latency, cost, and optical-link workload authorization.
+  description: 'Quantum CO2 Router (ecobe-mvp) is the Model Context Protocol (MCP)
+    broker and adapter layer between public frontends/orchestrators and the protected
+    ecobe-engine core. It enforces five binding actions (run_now, reroute, delay,
+    throttle, deny) with fail-closed circuit breakers, offline portable MCP bundles,
+    Kubernetes/GitLab/ Quantum thin adapters, and reproducible mathematical verification
+    gates.
 
     '
   version: 1.0.0
@@ -77,8 +72,8 @@ capabilities:
   entries:
   - id: VKLM-CAP-001
     name: Portable Offline MCP Broker & x402 Settlement
-    description: Type-checked Next.js 16.5.1 + stdio MCP bundle (dist/co2router-mcp.mjs) with 59/59 automated tests passing
-      and zero critical audit vulnerabilities.
+    description: Type-checked Next.js 16.5.1 + stdio MCP bundle (dist/co2router-mcp.mjs)
+      with 59/59 automated tests passing and zero critical audit vulnerabilities.
     status: VERIFIED
     evidence_ids:
     - VKLM-EVD-001
@@ -91,8 +86,9 @@ capabilities:
     last_verified: '2026-12-28'
   - id: VKLM-CAP-002
     name: MATH-03 Windows Userspace Execution Boundary & Ledger Falsifiers
-    description: Three-state constructive authorization (VERIFIED/DENIED/OUTCOME_UNKNOWN) preventing unauthorized Windows
-      child-process execution with 4/4 adversarial ledger falsifiers caught fail-closed.
+    description: Three-state constructive authorization (VERIFIED/DENIED/OUTCOME_UNKNOWN)
+      preventing unauthorized Windows child-process execution with 4/4 adversarial
+      ledger falsifiers caught fail-closed.
     status: VERIFIED
     evidence_ids:
     - VKLM-EVD-002
@@ -100,12 +96,14 @@ capabilities:
     - 1.0.0
     supported_environments:
     - Windows x64 (Node.js 22 userspace)
-    falsification_condition: Any unauthorized OS execution or undetected ledger truncation, gap, reorder, or torn write.
+    falsification_condition: Any unauthorized OS execution or undetected ledger truncation,
+      gap, reorder, or torn write.
     last_verified: '2026-12-28'
   - id: VKLM-CAP-003
     name: MATH-01..MATH-04 Reproducible Property & Adversarial Gates
-    description: TypeScript implementations inspired by published mathematical research, supported by reproducible property
-      (1,000 trials/gate) and adversarial testing; formal verification pending.
+    description: TypeScript implementations inspired by published mathematical research,
+      supported by reproducible property (1,000 trials/gate) and adversarial testing;
+      formal verification pending.
     status: EXPERIMENTAL
     evidence_ids:
     - VKLM-EVD-003
@@ -113,20 +111,23 @@ capabilities:
     - 1.0.0
     supported_environments:
     - Node.js 22+
-    falsification_condition: Any hard-ceiling violation, rational disagreement, silent unknown authorization, or conservation
-      leakage.
+    falsification_condition: Any hard-ceiling violation, rational disagreement, silent
+      unknown authorization, or conservation leakage.
     last_verified: '2026-12-28'
 limitations:
   entries:
   - id: VKLM-LIM-001
-    description: MATH-03 Windows proof is userspace Node.js runtime verification only; not Windows kernel enforcement or CapabilityOS
-      production daemon integration.
-    impact: Does not prevent arbitrary out-of-band OS processes from bypassing the gate.
-    mitigation: Integrate MATH-03 directly into CapabilityOS daemon authorization path.
+    description: MATH-03 Windows proof is userspace Node.js runtime verification only;
+      not Windows kernel enforcement or CapabilityOS production daemon integration.
+    impact: Does not prevent arbitrary out-of-band OS processes from bypassing the
+      gate.
+    mitigation: Integrate MATH-03 directly into CapabilityOS daemon authorization
+      path.
     status: OPEN
     last_reviewed: '2026-12-28'
   - id: VKLM-LIM-002
-    description: Live hosted ecobe-engine with Postgres + Redis is not yet connected to ecobe-mvp on Vercel.
+    description: Live hosted ecobe-engine with Postgres + Redis is not yet connected
+      to ecobe-mvp on Vercel.
     impact: Live multi-region production SLOs are not yet measured.
     mitigation: Deploy ecobe-engine and set ECOBE_ENGINE_URL on Vercel.
     status: OPEN
@@ -154,25 +155,30 @@ verification:
     status: DEVELOPER_REPORTED
     evidence_type: TEST_REPORT
     artifact_url: docs/evidence/MATH03_WINDOWS_BOUNDARY_PROOF.json
-    artifact_sha256: 15e2f7937eb9558c957807053c4b43faeb7e154aa6b1bff68b1d35907cc356e1
-    source_commit: null
+    artifact_sha256: 8310a099c6c47c9fa6abdf1451dad93471157301c9b342dfb725548aa0982714
+    source_commit: c1a54091ac826408988a36ddfae6783be42d5915
     environment_reference: win32 x64 / Node v22.23.5
     test_date: '2026-12-28'
     independent_verification: false
+    line_ending_mode: lf
+    payload_receipt_sha256: 15e2f7937eb9558c957807053c4b43faeb7e154aa6b1bff68b1d35907cc356e1
   - id: VKLM-EVD-003
     claim_id: VKLM-CAP-003
     status: DEVELOPER_REPORTED
     evidence_type: TEST_REPORT
     artifact_url: docs/evidence/MATH_GATES_VERIFICATION_REPORT.json
-    artifact_sha256: 34bf9cd8a207f937d17e4a0088777d016bda21447bb33d7562439b56435a23f4
-    source_commit: null
+    artifact_sha256: c4abecff27f69ce62a1c6bc215b2f1fb12df4c67dd578acc39bcf4cd1c9555b5
+    source_commit: c1a54091ac826408988a36ddfae6783be42d5915
     environment_reference: win32 x64 / Node v22.23.5
     test_date: '2026-12-28'
     independent_verification: false
+    line_ending_mode: lf
+    payload_receipt_sha256: c9c881c3033748670096522e86f2a5fdda9e56b5131e784f0db63d815b8948c0
 legal:
-  incorporation_disclaimer: 'Federal incorporation under the Canada Business Corporations Act does not constitute Government
-    of Canada endorsement, regulatory certification, patent protection, trademark registration, automatic intellectual property
-    assignment, or a guarantee of technical or commercial performance.
+  incorporation_disclaimer: 'Federal incorporation under the Canada Business Corporations
+    Act does not constitute Government of Canada endorsement, regulatory certification,
+    patent protection, trademark registration, automatic intellectual property assignment,
+    or a guarantee of technical or commercial performance.
 
     '
   government_endorsement_claimed: false
@@ -227,8 +233,8 @@ commercial:
     execution_authority_granted: false
 discovery:
   canonical_name: Quantum CO2 Router (ecobe-mvp)
-  canonical_description: Deterministic pre-execution MCP broker and control plane for carbon, water, latency, cost, and optical-link
-    workload authorization.
+  canonical_description: Deterministic pre-execution MCP broker and control plane
+    for carbon, water, latency, cost, and optical-link workload authorization.
   ai_discovery:
     public_metadata_available: true
     automated_retrieval_permitted: true
@@ -268,7 +274,8 @@ extensions:
     security_policy_file: SECURITY.md
     security_contact: security@veklom.com
     rotation_status: OPEN_HUMAN_GATE
-    exception_register_ref: Ops host IP referenced in .do/app.yaml, docs/, scripts/ (OPEN_HUMAN_GATE)
+    exception_register_ref: Ops host IP referenced in .do/app.yaml, docs/, scripts/
+      (OPEN_HUMAN_GATE)
   VGS-004-EVD:
     verification_taxonomy_version: 1.0.0
     verified_local: true

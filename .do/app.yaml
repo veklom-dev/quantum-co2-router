@@ -24,10 +24,10 @@ services:
       - key: NODE_ENV
         value: production
       - key: ECOBE_ENGINE_URL
-        value: "http://5.78.135.11:8000"
+        value: "http://<REDACTED_INFRA_HOST>:8000"
         type: SECRET
       - key: ECOBE_API_URL
-        value: "http://5.78.135.11:8000"
+        value: "http://<REDACTED_INFRA_HOST>:8000"
         type: SECRET
       - key: ECOBE_ENGINE_INTERNAL_KEY
         value: "ycC8f1utsgW+7P4by0FHnempof8NRxG+WyFeVtIbNMESyf1Bb90gCLOM/P84UlyU"

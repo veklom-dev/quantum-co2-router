@@ -12,7 +12,7 @@
 | Track | Scope | Local Broker / Site Status | Engine / Live Status | Overall Status |
 |---|---|---|---|---|
 | **R1** | Canonical Source of Truth & Architectural Boundary | **PASS** (broker/site boundary invariants verified) | **BLOCKED** (`ecobe-engine` outside sandbox) | **PARTIAL / BLOCKED (Engine)** |
-| **R2** | Timeouts, Proxy Auth, Minute-Bucket Cache, Water Provenance, DNS Runbook | **PASS** (`ecobe-mvp` + `co2router-site` tests & type-check pass; DNS runbook authored) | **BLOCKED** (registrar DNS `5.78.135.11` & offline `next/font/google` build) | **PARTIAL / BLOCKED (Live DNS)** |
+| **R2** | Timeouts, Proxy Auth, Minute-Bucket Cache, Water Provenance, DNS Runbook | **PASS** (`ecobe-mvp` + `co2router-site` tests & type-check pass; DNS runbook authored) | **BLOCKED** (registrar DNS `<REDACTED_INFRA_HOST>` & offline `next/font/google` build) | **PARTIAL / BLOCKED (Live DNS)** |
 | **R3** | Engine Hardening & Boundary Isolation | n/a (owned by `ecobe-engine`) | **BLOCKED** (`ecobe-engine` outside sandbox) | **BLOCKED** |
 | **R4** | Assurance Readiness (Water Hashes, `SEKED_INTERNAL_V1`, Trace Chain, Replay, Outbox) | **PASS** (broker preserves real `WaterProvenance` errors without masking) | **BLOCKED** (`ecobe-engine` outside sandbox) | **BLOCKED** |
 | **R5** | Production Validation Matrix & First Evidence Pack | **PASS** (`scripts/generate-evidence-pack.ts` & `FIRST_EVIDENCE_PACK.md` verified) | **BLOCKED** (live probes gated behind `--live`) | **PASS (Offline) / BLOCKED (Live)** |
@@ -43,8 +43,8 @@
 | `R2-05` | Frontend proxy error wrapping (`try/catch`), bounded timeouts, internal key coverage for `ci/decisions/:id/trace*` & `replay`, `MinuteBucketCache` (60s overview / 5s control-surface), provenance normalization | `co2router-site` | `npm run type-check` & `npm test` (`src/__tests__/control-surface-resilience.test.ts`) | **PASS** | `type-check` exit `0`; `npm test` exit `0` (`14/14` tests across 5 suites pass). |
 | `R2-06` | Frontend production build (`next build`) | `co2router-site` | `npm run build` | **BLOCKED** | Offline environment blocks `next/font/google` fetch for `Space Grotesk` (`fonts.googleapis.com`, observed exit `1`). |
 | `R2-07` | Frontend lint script (`next lint`) | `co2router-site` | `npm run lint` | **FAIL** | Exit `1`; Next `16.3.0` removed `next lint` CLI subcommand (`Invalid project directory provided, no such directory: .../lint`). Non-blocking tooling drift. |
-| `R2-08` | DNS cutover runbook (`5.78.135.11` -> Vercel/DO; `.env.vercel.production` & `.do/app.yaml` remediation) | `ecobe-mvp` | `docs/DNS_CUTOVER_RUNBOOK.md` | **PASS** | Documented pre-cutover TTL (`300s`), env cleanup, cutover steps, `dig`/`curl`/`halogrid-release-audit.mjs` verification, and rollback. |
-| `R2-09` | Registrar DNS cutover & live endpoint verification (`co2router.com`, `www.co2router.com`, `api.co2router.com`, `ecobe-mvp.vercel.app`) | `production-live` | `dig`, `halogrid-release-audit.mjs`, `.github/workflows/live-smoke.yml`, `generate-evidence-pack.ts --live` | **BLOCKED** | Sandbox network offline (`ENOTFOUND`) and registrar DNS (`5.78.135.11`) is external. |
+| `R2-08` | DNS cutover runbook (`<REDACTED_INFRA_HOST>` -> Vercel/DO; `.env.vercel.production` & `.do/app.yaml` remediation) | `ecobe-mvp` | `docs/DNS_CUTOVER_RUNBOOK.md` | **PASS** | Documented pre-cutover TTL (`300s`), env cleanup, cutover steps, `dig`/`curl`/`halogrid-release-audit.mjs` verification, and rollback. |
+| `R2-09` | Registrar DNS cutover & live endpoint verification (`co2router.com`, `www.co2router.com`, `api.co2router.com`, `ecobe-mvp.vercel.app`) | `production-live` | `dig`, `halogrid-release-audit.mjs`, `.github/workflows/live-smoke.yml`, `generate-evidence-pack.ts --live` | **BLOCKED** | Sandbox network offline (`ENOTFOUND`) and registrar DNS (`<REDACTED_INFRA_HOST>`) is external. |
 
 ---
 
