@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VEKLOM CO2 Router — Carbon-Aware Sovereign Workload Routing (co2.veklom.com)</title>
+  <meta name="description" content="ECOBE Quantum CO2 Router by Veklom Inc. (CBCA #1846466-9). Deterministic carbon-aware workload scheduling across clean Canadian hydro grids with signed receipts." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,4 56,18 56,46 32,60 8,46 8,18' fill='%230B1219' stroke='%2322D3EE' stroke-width='5'/%3E%3Cpolygon points='19,21 27,21 32,35 37,21 45,21 32,48' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./kit/veklom-ecosystem-kit.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body class="vk-page-body">
+  <div id="vk-header"></div>
+
+  <main>
+    <section class="vk-hero-band">
+      <div class="vk-container vk-hero-grid">
+        <div>
+          <div class="vk-eyebrow vk-mono" id="p-eyebrow">
+            VEKLOM INC. · CBCA #1846466-9 · CARBON-AWARE ROUTING (CA-QC HYDRO)
+          </div>
+          <h1 id="p-title">
+            Route compute to clean hydro grids — <span class="vk-accent">with cryptographic carbon receipts.</span>
+          </h1>
+          <p class="vk-lead" id="p-lead">
+            ECOBE Quantum CO2 Router evaluates marginal grid intensity (gCO2eq/kWh), water provenance, and sovereign residency constraints before dispatching AI training, inference, or CI workloads — enforcing carbon ceilings fail-closed.
+          </p>
+          <div class="vk-cta-row">
+            <a class="vk-btn vk-btn-primary" href="#demo" id="p-cta-demo">Run Carbon Router Demo ↓</a>
+            <a class="vk-btn" href="#downloads" id="p-cta-dl">Download &amp; Quickstart</a>
+            <a class="vk-btn" href="#monetization" id="p-cta-join">Sign Up &amp; Join (Card / x402)</a>
+          </div>
+          <div class="vk-proof-bar vk-mono">
+            <span><strong>~2 g/kWh</strong> CA-QC Hydro</span>
+            <span><strong>10,000</strong> Free Routes / mo</span>
+            <span><strong>$0.00</strong> Blocked Breaches (HTTP 423)</span>
+            <span><strong>$49/mo</strong> Auto-Cap</span>
+          </div>
+        </div>
+
+        <div class="vk-card vk-demo-box" id="demo">
+          <div class="vk-demo-head">
+            <div>
+              <div class="vk-kicker" id="p-demo-kicker">INTERACTIVE CARBON ROUTER SIMULATOR</div>
+              <div class="vk-demo-sub" id="p-demo-sub">Compare regional grid intensity &amp; seal decision on Cloudflare Edge</div>
+            </div>
+            <div id="p-demo-cue"></div>
+          </div>
+
+          <div class="vk-form-row">
+            <div>
+              <label class="vk-stat-label" for="co2-workload" id="lbl-workload">Workload Profile</label>
+              <select id="co2-workload" class="vk-input">
+                <option value="40">AI Training Run (40 kWh · 4x H100)</option>
+                <option value="8">Batch Inference (8 kWh · 10k calls)</option>
+                <option value="1.2">CI/CD Build &amp; Gate (1.2 kWh)</option>
+              </select>
+            </div>
+            <div>
+              <label class="vk-stat-label" for="co2-ceiling" id="lbl-ceiling">Carbon Ceiling (gCO2/kWh)</label>
+              <input id="co2-ceiling" type="number" class="vk-input" value="60" min="5" max="500" />
+            </div>
+          </div>
+
+          <div class="vk-form-row" style="margin-top:10px;">
+            <div>
+              <label class="vk-stat-label" for="co2-origin" id="lbl-origin">Baseline Region</label>
+              <select id="co2-origin" class="vk-input">
+                <option value="340">us-east-1 · Virginia (340 gCO2/kWh)</option>
+                <option value="290">eu-central-1 · Frankfurt (290 gCO2/kWh)</option>
+                <option value="45">ca-central-2 · Ontario (45 gCO2/kWh)</option>
+              </select>
+            </div>
+            <div>
+              <label class="vk-stat-label" for="co2-target" id="lbl-target">Sovereign Target Grid</label>
+              <select id="co2-target" class="vk-input">
+                <option value="2">ca-qc-1 · Québec Hydro (2 gCO2/kWh)</option>
+                <option value="45">ca-on-1 · Ontario Nuclear (45 gCO2/kWh)</option>
+                <option value="340">us-east-1 · Unoptimized (340 gCO2/kWh · Test Breach)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="vk-demo-btns">
+            <button type="button" class="vk-btn vk-btn-primary" id="btn-route">Route &amp; Verify on Edge</button>
+            <button type="button" class="vk-btn vk-btn-danger" id="btn-breach">Simulate Ceiling Breach (423)</button>
+          </div>
+
+          <div class="vk-stat-label" style="margin:12px 0 6px;" id="p-out-label">Live Routing Decision &amp; Edge Receipt</div>
+          <pre id="p-demo-out" class="vk-console">Ready. Select workload &amp; target grid, then execute Edge verification.</pre>
+        </div>
+      </div>
+    </section>
+
+    <div id="vk-telemetry"></div>
+    <div id="vk-downloads"></div>
+    <div id="vk-metering"></div>
+    <div id="vk-monetization"></div>
+  </main>
+
+  <div id="vk-footer"></div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
