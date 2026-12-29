@@ -1,0 +1,31 @@
+{
+  "schema": "veklom.math03-windows-userspace-proof.v1",
+  "classification": "MATH03_WINDOWS_USERSPACE_RUNTIME_VERIFIED",
+  "explicitNonClaims": [
+    "NOT WINDOWS_KERNEL_ENFORCEMENT_VERIFIED",
+    "NOT CAPABILITYOS_PRODUCTION_INTEGRATION_VERIFIED"
+  ],
+  "passed": true,
+  "host": {
+    "platform": "win32",
+    "arch": "x64",
+    "nodeVersion": "v22.23.5",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz"
+  },
+  "durableLedgerEntries": 5,
+  "hashChainIntact": true,
+  "authorizedExecutions": 1,
+  "unauthorizedExecutions": 0,
+  "simulatedCrashExitCode": 137,
+  "adversarialLedgerFalsifiers": {
+    "truncationDetected": true,
+    "truncationReason": "TRUNCATION_DETECTED_EXPECTED_5_GOT_4",
+    "missingRecordDetected": true,
+    "missingRecordReason": "SEQUENCE_GAP_OR_REORDER_AT_3",
+    "reorderedEntriesDetected": true,
+    "reorderedEntriesReason": "SEQUENCE_GAP_OR_REORDER_AT_2",
+    "tornWriteDetected": true,
+    "tornWriteReason": "TORN_WRITE_AT_LINE_6"
+  },
+  "receiptSha256": "15e2f7937eb9558c957807053c4b43faeb7e154aa6b1bff68b1d35907cc356e1"
+}

@@ -1,0 +1,87 @@
+{
+  "schema": "co2router.quantum-math-proof.v1",
+  "evaluatedAt": "2026-12-25T22:00:00.000Z",
+  "zenoBounds": [
+    {
+      "epsilon": 0.01,
+      "optimalZenoCycles": 159.4,
+      "maxInterrogationsPerAbsorbedPhoton": 26.25
+    },
+    {
+      "epsilon": 0.001,
+      "optimalZenoCycles": 1593.6,
+      "maxInterrogationsPerAbsorbedPhoton": 262.5
+    },
+    {
+      "epsilon": 0.0001,
+      "optimalZenoCycles": 15936,
+      "maxInterrogationsPerAbsorbedPhoton": 2625
+    }
+  ],
+  "nestedMziCases": [
+    {
+      "M": 4,
+      "N": 5,
+      "expectedAdmissible": true,
+      "dVioZero": 0.3948,
+      "admissible": true
+    },
+    {
+      "M": 20,
+      "N": 5,
+      "expectedAdmissible": false,
+      "dVioZero": 1.9739,
+      "admissible": false
+    },
+    {
+      "M": 20,
+      "N": 20,
+      "expectedAdmissible": true,
+      "dVioZero": 0.1234,
+      "admissible": true
+    },
+    {
+      "M": 50,
+      "N": 20,
+      "expectedAdmissible": true,
+      "dVioZero": 0.3084,
+      "admissible": true
+    }
+  ],
+  "gate3Falsification": {
+    "healthyAdmissible": true,
+    "tamperAdmissible": false,
+    "tamperAction": "deny",
+    "tamperReasonCode": "OPTICAL_DF_ANOMALY_TAMPER"
+  },
+  "qpuUtilizationProof": {
+    "embodiedCarbonSharePct": 81,
+    "sourceRef": "arXiv:2609.24224",
+    "multiplexedOpticalReadoutBandwidthMhz": 200,
+    "opticalReadoutRef": "arXiv:2512.21199",
+    "cpmSchedule": {
+      "makespanMinutes": 8,
+      "criticalPath": [
+        "A_Workspace_Trigger",
+        "B_CF_MCP_Probe",
+        "C_QPU_Execute",
+        "E_Trace_Seal"
+      ],
+      "slackNodes": [
+        {
+          "id": "D_Classical_Batch",
+          "totalFloatMinutes": 4,
+          "assignedDelayMinutes": 0
+        }
+      ]
+    }
+  },
+  "breakEvenProof": {
+    "tensorKb": 30.6,
+    "rawTransferJoules": 5.25,
+    "shannonicTransferJoules": 2.87,
+    "localComputeJoules": 1.8,
+    "offloadAllowed": false
+  },
+  "receiptSha256": "c0f73be4fbae04c7905d2c2fcc5e98502320580fe9c90682781b72b60806f02b"
+}

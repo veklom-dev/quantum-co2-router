@@ -1,0 +1,74 @@
+{
+  "schema": "co2router.math-gates-verification.v1",
+  "generatedAt": "2026-12-28T17:40:00.000Z",
+  "seed": 20261228,
+  "trialsPerGate": 1000,
+  "gates": {
+    "MATH-01": {
+      "name": "Hard-ceiling Pareto optimization & stability regions",
+      "adversarialAndPropertyTests": "PASS",
+      "violations": 0,
+      "emptyFeasibleDeniedCount": 267,
+      "matchesIndependentReference": true,
+      "connectedToLiveEngine": false,
+      "connectionStatus": "Implemented in ecobe-mvp/src/lib/math/formal-primitives.ts; pending wire-in to live hosted ecobe-engine",
+      "perf": {
+        "iterations": 1000,
+        "p50Us": 9.4,
+        "p95Us": 17.8,
+        "p99Us": 153,
+        "opsPerSec": 41466
+      },
+      "remainsUnproven": "Machine-checked Lean/SMT proof of full engine decision path & live multi-region production SLO comparison"
+    },
+    "MATH-02": {
+      "name": "Stern-Brocot rational arithmetic & numerical determinism",
+      "adversarialAndPropertyTests": "PASS",
+      "disagreements": 0,
+      "matchesIndependentReference": true,
+      "connectedToLiveEngine": false,
+      "connectionStatus": "Implemented in ecobe-mvp/src/lib/math/formal-primitives.ts; pending wire-in to live hosted ecobe-engine",
+      "perf": {
+        "iterations": 1000,
+        "p50Us": 5.6,
+        "p95Us": 25.9,
+        "p99Us": 163.4,
+        "opsPerSec": 50586
+      },
+      "remainsUnproven": "Cross-runtime serialization parity across Rust/Postgres/JS under live production load"
+    },
+    "MATH-03": {
+      "name": "Constructive three-state authorization",
+      "adversarialAndPropertyTests": "PASS",
+      "silentAuthorizations": 0,
+      "matchesIndependentReference": true,
+      "connectedToLiveEngine": false,
+      "connectionStatus": "Implemented in ecobe-mvp/src/lib/math/formal-primitives.ts; mirrors existing fail-closed broker/adapter posture",
+      "perf": {
+        "iterations": 1000,
+        "p50Us": 1.9,
+        "p95Us": 24.8,
+        "p99Us": 152.3,
+        "opsPerSec": 46748
+      },
+      "remainsUnproven": "Formal Lean/TLA+ proof of interrupted distributed execution across network partitions"
+    },
+    "MATH-04": {
+      "name": "Cauchy flux conservation & K-positivity barrier cones",
+      "adversarialAndPropertyTests": "PASS",
+      "conservationFailures": 0,
+      "matchesIndependentReference": true,
+      "connectedToLiveEngine": false,
+      "connectionStatus": "Implemented in ecobe-mvp/src/lib/math/formal-primitives.ts; complements x402 transactional settlement tests",
+      "perf": {
+        "iterations": 1000,
+        "p50Us": 3.8,
+        "p95Us": 16.4,
+        "p99Us": 111.6,
+        "opsPerSec": 86161
+      },
+      "remainsUnproven": "General mathematical conservation theorem in Lean/SMT (unit/property tests verify finite samples only)"
+    }
+  },
+  "receiptSha256": "c9c881c3033748670096522e86f2a5fdda9e56b5131e784f0db63d815b8948c0"
+}

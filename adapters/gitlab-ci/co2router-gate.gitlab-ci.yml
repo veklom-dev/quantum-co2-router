@@ -1,0 +1,130 @@
+spec:
+  inputs:
+    broker_url:
+      type: string
+      default: "https://ecobe-mvp.vercel.app"
+      description: "Base URL for the CO2 Router ecobe-mvp broker."
+    allowed_regions:
+      type: string
+      default: "us-east-1,eu-west-1"
+      description: "Comma-separated list of candidate execution regions."
+    estimated_kwh:
+      type: number
+      default: 1.0
+      description: "Estimated pipeline workload energy consumption in kWh."
+    policy_profile:
+      type: string
+      default: "default"
+      description: "CO2 Router policy profile identifier."
+    fail_open:
+      type: boolean
+      default: false
+      description: "Set true to allow pipeline execution if the broker is unreachable or returns a block decision."
+    stage:
+      type: string
+      default: ".pre"
+      description: "GitLab CI stage in which the gate runs."
+---
+
+.co2router_gate:
+  stage: $[[ inputs.stage ]]
+  variables:
+    CO2ROUTER_BROKER_URL: "$[[ inputs.broker_url ]]"
+    CO2ROUTER_ALLOWED_REGIONS: "$[[ inputs.allowed_regions ]]"
+    CO2ROUTER_ESTIMATED_KWH: "$[[ inputs.estimated_kwh ]]"
+    CO2ROUTER_POLICY_PROFILE: "$[[ inputs.policy_profile ]]"
+    CO2ROUTER_FAIL_OPEN: "$[[ inputs.fail_open ]]"
+  script:
+    - |
+      set -eu
+      if [ -z "${CO2ROUTER_API_KEY:-}" ]; then
+        echo "CO2ROUTER_API_KEY CI/CD variable is required." >&2
+        if [ "${CO2ROUTER_FAIL_OPEN}" = "true" ]; then
+          printf 'CO2ROUTER_DECISION=unavailable\nCO2ROUTER_SELECTED_REGION=\nCO2ROUTER_PROOF_HASH=\n' > co2router.env
+          exit 0
+        fi
+        exit 1
+      fi
+
+      PAYLOAD=$(jq -n \
+        --arg requestId "gitlab-${CI_PIPELINE_ID:-0}-${CI_JOB_ID:-0}" \
+        --arg regionsCsv "${CO2ROUTER_ALLOWED_REGIONS}" \
+        --argjson estimatedKwh "${CO2ROUTER_ESTIMATED_KWH}" \
+        --arg policyProfile "${CO2ROUTER_POLICY_PROFILE}" \
+        --arg projectPath "${CI_PROJECT_PATH:-}" \
+        --arg pipelineId "${CI_PIPELINE_ID:-}" \
+        --arg jobId "${CI_JOB_ID:-}" \
+        --arg runnerTagsCsv "${CI_RUNNER_TAGS:-}" \
+        '{
+          requestId: $requestId,
+          preferredRegions: ($regionsCsv | split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(length > 0))),
+          allowedRegions: ($regionsCsv | split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(length > 0))),
+          estimatedEnergyKwh: $estimatedKwh,
+          policyProfile: $policyProfile,
+          policy: { profile: $policyProfile },
+          adapterContext: {
+            adapterId: "ecobe.gitlab-ci.adapter.v1",
+            runtime: "gitlab_ci",
+            ciProjectPath: $projectPath,
+            ciPipelineId: $pipelineId,
+            ciJobId: $jobId,
+            ciRunnerTags: ($runnerTagsCsv | split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(length > 0)))
+          }
+        }')
+
+      HTTP_CODE=$(curl -sS -o co2router-response.json -w "%{http_code}" \
+        --max-time 8 \
+        -X POST "${CO2ROUTER_BROKER_URL%/}/api/v1/ci/route" \
+        -H "Content-Type: application/json" \
+        -H "X-API-Key: $CO2ROUTER_API_KEY" \
+        -d "${PAYLOAD}" || true)
+      case "${HTTP_CODE}" in
+        ''|*[!0-9]*) HTTP_CODE="000" ;;
+      esac
+
+      if [ "${HTTP_CODE}" -lt 200 ] || [ "${HTTP_CODE}" -ge 300 ]; then
+        echo "CO2 Router broker request failed with HTTP ${HTTP_CODE}" >&2
+        cat co2router-response.json >&2 || true
+        printf 'CO2ROUTER_DECISION=unavailable\nCO2ROUTER_SELECTED_REGION=\nCO2ROUTER_PROOF_HASH=\n' > co2router.env
+        if [ "${CO2ROUTER_FAIL_OPEN}" = "true" ]; then
+          echo "CO2ROUTER_FAIL_OPEN=true -> allowing pipeline continuation in degraded mode." >&2
+          exit 0
+        fi
+        exit 1
+      fi
+
+      DECISION=$(jq -r '.decision // "" | ascii_downcase' co2router-response.json)
+      SELECTED_REGION=$(jq -r '.selectedRegion // ""' co2router-response.json)
+      PROOF_HASH=$(jq -r '.proofHash // ""' co2router-response.json)
+
+      {
+        printf 'CO2ROUTER_DECISION=%s\n' "${DECISION}"
+        printf 'CO2ROUTER_SELECTED_REGION=%s\n' "${SELECTED_REGION}"
+        printf 'CO2ROUTER_PROOF_HASH=%s\n' "${PROOF_HASH}"
+      } > co2router.env
+
+      case "${DECISION}" in
+        run_now|reroute)
+          echo "CO2 Router gate passed (${DECISION}) -> selectedRegion=${SELECTED_REGION} proofHash=${PROOF_HASH}"
+          exit 0
+          ;;
+        delay|throttle|deny)
+          echo "CO2 Router gate blocked workload (${DECISION})." >&2
+          if [ "${CO2ROUTER_FAIL_OPEN}" = "true" ]; then
+            echo "CO2ROUTER_FAIL_OPEN=true -> overriding block decision." >&2
+            exit 0
+          fi
+          exit 1
+          ;;
+        *)
+          echo "Unexpected CO2 Router decision: ${DECISION}" >&2
+          if [ "${CO2ROUTER_FAIL_OPEN}" = "true" ]; then
+            exit 0
+          fi
+          exit 1
+          ;;
+      esac
+  artifacts:
+    when: always
+    reports:
+      dotenv: co2router.env
