@@ -1,6 +1,6 @@
 {
   "schema": "co2router.quantum-math-proof.v1",
-  "evaluatedAt": "2026-12-25T22:00:00.000Z",
+  "evaluatedAt": "2027-01-02T01:26:16.684Z",
   "zenoBounds": [
     {
       "epsilon": 0.01,
@@ -83,5 +83,5 @@
     "localComputeJoules": 1.8,
     "offloadAllowed": false
   },
-  "receiptSha256": "c0f73be4fbae04c7905d2c2fcc5e98502320580fe9c90682781b72b60806f02b"
+  "receiptSha256": "0160219fe8d2dddc1aada67a6075e9cddf4bd523ffa60846cd60ea1f131f1de7"
 }

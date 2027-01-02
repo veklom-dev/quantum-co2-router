@@ -68,7 +68,9 @@ Quantum CO2 Router (`ecobe-mvp`) is the Model Context Protocol (MCP) broker, ada
 | **Pre-Execution Binding Authority** | Enforces `run_now · reroute · delay · throttle · deny` before compute runs, with fail-closed circuit breakers and UTC minute-bucket caching | [FIRST_EVIDENCE_PACK.md](./docs/evidence/FIRST_EVIDENCE_PACK.md) |
 | **Portable Offline MCP Broker** | Self-contained `dist/co2router-mcp.mjs` stdio bundle operating with `0` hosted calls and Ed25519 signed license verification | `npm run verify:portable-offline` |
 | **Three-State Authorization (`MATH-03`)** | Constructive `(A₁, A₀)` authorization where missing or contradictory evidence resolves to `OUTCOME_UNKNOWN` / `DENIED` (`0` unauthorized Windows executions + 4/4 ledger falsifiers caught) | [MATH03_WINDOWS_BOUNDARY_PROOF.json](./docs/evidence/MATH03_WINDOWS_BOUNDARY_PROOF.json) |
-| **Quantum & Counterfactual Adapter** | Thin `POST /api/v1/adapters/quantum/authorize` gate enforcing Wildfeuer loss bounds, $D_{\text{vio}}^0 \le 1$, and Gate 3 $D_f$ tamper fail-closed `deny` | [QUANTUM_MATH_PROOF_RECEIPT.json](./docs/evidence/QUANTUM_MATH_PROOF_RECEIPT.json) |
+| **Quantum & Counterfactual Adapter** | Thin `POST /api/v1/adapters/quantum/authorize` gate enforcing Wildfeuer loss bounds, $D_{\text{vio}}^0 \le 1$, Gate 3 $D_f$ tamper fail-closed `deny`, and bounded hybrid-DAG critical-path scheduling | [QUANTUM_MATH_PROOF_RECEIPT.json](./docs/evidence/QUANTUM_MATH_PROOF_RECEIPT.json) |
+
+The quantum adapter validates probe counts and telemetry before evaluation, keeps freshness and optical guardrail thresholds server-owned, and accepts hybrid schedules with at most 1,000 nodes and 20,000 edges. CPM processing is linear in graph size; malformed, cyclic, oversized, stale, or future-dated inputs fail closed before an upstream authorization request. This broker does not claim that ML-KEM/ML-DSA verification or hardware key destruction is implemented.
 
 *No competitive superiority is implied without documented comparative testing.*
 

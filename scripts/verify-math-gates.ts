@@ -136,7 +136,7 @@ const math04Perf = bench(() => {
 
 const report = {
   schema: 'co2router.math-gates-verification.v1',
-  generatedAt: '2026-12-28T17:40:00.000Z',
+  generatedAt: new Date().toISOString(),
   seed: 20261228,
   trialsPerGate: TRIALS,
   gates: {

@@ -3,9 +3,9 @@ import { NextResponse } from 'next/server'
 import {
   buildFailClosedOpticalDenyResponse,
   evaluateOpticalGuardrail,
+  parseQuantumAuthorizeInput,
   QUANTUM_ADAPTER_ID,
   translateProbeToAuthorizeRequest,
-  type QuantumAuthorizeInput,
 } from '@/lib/adapters/quantum-counterfactual'
 import { env, engineConfigured, getEngineBaseUrl } from '@/lib/env'
 import { corsHeaders } from '@/lib/http'
@@ -15,9 +15,9 @@ export async function OPTIONS() {
 }
 
 export async function POST(request: Request) {
-  let body: QuantumAuthorizeInput
+  let payload: unknown
   try {
-    body = (await request.json()) as QuantumAuthorizeInput
+    payload = await request.json()
   } catch {
     return NextResponse.json(
       { error: 'Invalid JSON payload for quantum counterfactual authorization.' },
@@ -25,22 +25,20 @@ export async function POST(request: Request) {
     )
   }
 
-  if (!body?.requestId || !body?.idempotencyKey || !body?.probe?.detector_counts || !body?.probe?.optical_metrics || !body?.probe?.cryo_telemetry) {
+  const parsed = parseQuantumAuthorizeInput(payload)
+  if (!parsed) {
     return NextResponse.json(
-      { error: 'Missing required fields: requestId, idempotencyKey, and probe (detector_counts, optical_metrics, cryo_telemetry).' },
+      { error: 'Invalid quantum authorization payload, dependency graph, or client-supplied guardrail override.' },
       { status: 400, headers: corsHeaders() },
     )
   }
+  const { input: body, cpmSchedule } = parsed
 
-  // Tier 2 Hard Guardrail: optical tamper / Zeno violation / stale frame fails closed
-  const verdict = evaluateOpticalGuardrail(body.probe, {
-    maxDiscardRateDf: body.maxDiscardRateDf,
-    minFringeVisibility: body.minFringeVisibility,
-    nowMs: body.nowMs,
-  })
+  // Guardrail thresholds and freshness time are server-owned, never caller supplied.
+  const verdict = evaluateOpticalGuardrail(body.probe)
 
   if (!verdict.admissible) {
-    return NextResponse.json(buildFailClosedOpticalDenyResponse(body, verdict), {
+    return NextResponse.json(buildFailClosedOpticalDenyResponse(body, verdict, cpmSchedule), {
       status: 403,
       headers: {
         ...Object.fromEntries(corsHeaders().entries()),
@@ -50,7 +48,7 @@ export async function POST(request: Request) {
     })
   }
 
-  const canonicalPayload = translateProbeToAuthorizeRequest(body)
+  const canonicalPayload = translateProbeToAuthorizeRequest(body, cpmSchedule)
 
   if (!engineConfigured()) {
     return NextResponse.json(

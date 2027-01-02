@@ -44,6 +44,9 @@ export type HybridDagNode = {
   dependsOn: string[]
 }
 
+export const MAX_HYBRID_DAG_NODES = 1_000
+export const MAX_HYBRID_DAG_EDGES = 20_000
+
 export type HybridCpmSchedule = {
   makespanMinutes: number
   criticalPath: string[]
@@ -97,9 +100,93 @@ export type QuantumAuthorizeInput = {
   maxDelayMinutes?: number
   waterPolicyProfile?: string
   signalPolicy?: 'lowest_defensible' | 'marginal_first'
-  maxDiscardRateDf?: number
-  minFringeVisibility?: number
-  nowMs?: number
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value)
+}
+
+function isNonNegativeSafeInteger(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.length > 0 && value.length <= 512
+}
+
+export function isQuantumAuthorizeInput(value: unknown): value is QuantumAuthorizeInput {
+  if (!isRecord(value) || !isNonEmptyString(value.requestId) || !isNonEmptyString(value.idempotencyKey)) return false
+  if ('nowMs' in value || 'maxDiscardRateDf' in value || 'minFringeVisibility' in value) return false
+
+  const caller = value.caller
+  const probe = value.probe
+  if (!isRecord(caller) || !isNonEmptyString(caller.source)) return false
+  for (const field of ['dataRegion', 'scriptId', 'traceparent']) {
+    if (caller[field] !== undefined && !isNonEmptyString(caller[field])) return false
+  }
+
+  if (!isRecord(probe) || !isNonEmptyString(probe.target_qpu_id) || !isNonEmptyString(probe.execution_zone)) return false
+  if (probe.interrogation_mode !== 'counterfactual_zeno_binary') return false
+  const counts = probe.detector_counts
+  const metrics = probe.optical_metrics
+  const cryo = probe.cryo_telemetry
+  const provenance = probe.provenance
+  if (!isRecord(counts) || !isRecord(metrics) || !isRecord(cryo) || !isRecord(provenance)) return false
+
+  const d0Pass = counts.d0_pass
+  const d1Block = counts.d1_block
+  const dfDiscard = counts.df_discard
+  const totalPhotons = counts.total_heralded_photons
+  if (!isNonNegativeSafeInteger(d0Pass) || !isNonNegativeSafeInteger(d1Block) || !isNonNegativeSafeInteger(dfDiscard) || !isNonNegativeSafeInteger(totalPhotons)) return false
+  if (totalPhotons < 1 || d0Pass + d1Block + dfDiscard !== totalPhotons) return false
+
+  const visibility = metrics.fringe_visibility
+  const qber = metrics.qber
+  const loss = metrics.loss_per_cycle_epsilon
+  const outerCycles = metrics.outer_cycles_m
+  const innerCycles = metrics.inner_cycles_n
+  const dVioZero = metrics.d_vio_zero
+  if (!isFiniteNumber(visibility) || !isFiniteNumber(qber) || !isFiniteNumber(loss) || !isFiniteNumber(outerCycles) || !isFiniteNumber(innerCycles) || !isFiniteNumber(dVioZero)) return false
+  if (visibility < 0 || visibility > 1 || qber < 0 || qber > 1 || loss <= 0 || loss > 1) return false
+  if (outerCycles <= 0 || innerCycles <= 0 || dVioZero < 0 || typeof metrics.df_anomaly_detected !== 'boolean') return false
+
+  if (cryo.readout_modality !== 'all_optical_eo_transducer' && cryo.readout_modality !== 'piezo_optomechanical_linbo3') return false
+  const isolationDb = cryo.isolation_db
+  const t2StarUs = cryo.t2_star_us
+  const heatReduction = cryo.passive_heat_reduction_factor
+  if (!isFiniteNumber(isolationDb) || !isFiniteNumber(t2StarUs) || !isFiniteNumber(heatReduction)) return false
+  if (t2StarUs < 0 || heatReduction <= 0) return false
+  if (!isNonEmptyString(provenance.spdc_source_id) || typeof provenance.observed_at !== 'string' || !Number.isFinite(Date.parse(provenance.observed_at))) return false
+
+  if (value.dagNodes !== undefined && (!Array.isArray(value.dagNodes) || value.dagNodes.length > MAX_HYBRID_DAG_NODES)) return false
+  if (value.timeoutMs !== undefined && (!isFiniteNumber(value.timeoutMs) || value.timeoutMs <= 0)) return false
+  if (value.preferredRegions !== undefined && (!Array.isArray(value.preferredRegions) || value.preferredRegions.length > 32 || value.preferredRegions.some((region) => !isNonEmptyString(region)))) return false
+  if (value.criticality !== undefined && value.criticality !== 'standard' && value.criticality !== 'critical' && value.criticality !== 'batch') return false
+  if (value.allowDelay !== undefined && typeof value.allowDelay !== 'boolean') return false
+  if (value.maxDelayMinutes !== undefined && (!isFiniteNumber(value.maxDelayMinutes) || value.maxDelayMinutes < 0)) return false
+  if (value.waterPolicyProfile !== undefined && !isNonEmptyString(value.waterPolicyProfile)) return false
+  if (value.signalPolicy !== undefined && value.signalPolicy !== 'lowest_defensible' && value.signalPolicy !== 'marginal_first') return false
+  return true
+}
+
+export function parseQuantumAuthorizeInput(value: unknown): {
+  input: QuantumAuthorizeInput
+  cpmSchedule: HybridCpmSchedule | null
+} | null {
+  if (!isQuantumAuthorizeInput(value)) return null
+
+  try {
+    return {
+      input: value,
+      cpmSchedule: value.dagNodes ? computeHybridCpmSchedule(value.dagNodes) : null,
+    }
+  } catch {
+    return null
+  }
 }
 
 /**
@@ -175,7 +262,7 @@ export function evaluateOpticalGuardrail(
   )
 
   const observedMs = Date.parse(probe.provenance.observed_at)
-  if (!Number.isFinite(observedMs) || nowMs - observedMs > maxAgeMs) {
+  if (!Number.isFinite(observedMs) || observedMs > nowMs || nowMs - observedMs > maxAgeMs) {
     return {
       admissible: false,
       zone: 'red',
@@ -257,43 +344,56 @@ export function evaluateOpticalGuardrail(
  * Isolates TF = 0 on QPU critical paths and exposes slack nodes (TF > 0).
  */
 export function computeHybridCpmSchedule(dagNodes: HybridDagNode[]): HybridCpmSchedule {
+  const invalidDagMessage = `Hybrid DAG must contain at most ${MAX_HYBRID_DAG_NODES} unique, valid nodes and ${MAX_HYBRID_DAG_EDGES} edges`
+  if (!Array.isArray(dagNodes) || dagNodes.length > MAX_HYBRID_DAG_NODES) {
+    throw new Error(invalidDagMessage)
+  }
   if (dagNodes.length === 0) {
     return { makespanMinutes: 0, criticalPath: [], slackNodes: [] }
   }
 
   const byId = new Map<string, HybridDagNode>()
   for (const node of dagNodes) {
+    if (!isRecord(node) || !isNonEmptyString(node.id) || !isFiniteNumber(node.durationMin) || node.durationMin < 0 || !Array.isArray(node.dependsOn)) {
+      throw new Error(invalidDagMessage)
+    }
+    if (byId.has(node.id)) throw new Error(invalidDagMessage)
     byId.set(node.id, node)
   }
 
-  // Topological order (Kahn's algorithm)
   const inDegree = new Map<string, number>()
   const dependents = new Map<string, string[]>()
+  let edgeCount = 0
   for (const node of dagNodes) {
+    const dependencyIds = node.dependsOn.length > 1 ? new Set<string>() : null
     inDegree.set(node.id, node.dependsOn.length)
     for (const dep of node.dependsOn) {
+      if (!isNonEmptyString(dep) || dependencyIds?.has(dep)) throw new Error(invalidDagMessage)
+      dependencyIds?.add(dep)
+      edgeCount += 1
+      if (edgeCount > MAX_HYBRID_DAG_EDGES) throw new Error(invalidDagMessage)
       if (!byId.has(dep)) {
         throw new Error(`Unknown DAG dependency "${dep}" on node "${node.id}"`)
       }
-      const list = dependents.get(dep) ?? []
-      list.push(node.id)
-      dependents.set(dep, list)
+      const children = dependents.get(dep) ?? []
+      children.push(node.id)
+      dependents.set(dep, children)
     }
   }
 
   const queue: string[] = []
   for (const node of dagNodes) {
-    if ((inDegree.get(node.id) ?? 0) === 0) queue.push(node.id)
+    if (inDegree.get(node.id) === 0) queue.push(node.id)
   }
 
   const topo: string[] = []
-  while (queue.length > 0) {
-    const id = queue.shift()!
+  for (let head = 0; head < queue.length; head += 1) {
+    const id = queue[head]
     topo.push(id)
     for (const next of dependents.get(id) ?? []) {
-      const deg = (inDegree.get(next) ?? 0) - 1
-      inDegree.set(next, deg)
-      if (deg === 0) queue.push(next)
+      const degree = (inDegree.get(next) ?? 0) - 1
+      inDegree.set(next, degree)
+      if (degree === 0) queue.push(next)
     }
   }
 
@@ -301,51 +401,57 @@ export function computeHybridCpmSchedule(dagNodes: HybridDagNode[]): HybridCpmSc
     throw new Error('Cycle detected in hybrid classical-quantum DAG')
   }
 
-  // Forward pass: ES, EF
-  const es = new Map<string, number>()
-  const ef = new Map<string, number>()
+  const earliestStart = new Map<string, number>()
+  const earliestFinish = new Map<string, number>()
+  let makespanMinutes = 0
   for (const id of topo) {
     const node = byId.get(id)!
-    const earliestStart =
-      node.dependsOn.length === 0
-        ? 0
-        : Math.max(...node.dependsOn.map((d) => ef.get(d) ?? 0))
-    es.set(id, earliestStart)
-    ef.set(id, earliestStart + node.durationMin)
+    let start = 0
+    for (const dep of node.dependsOn) start = Math.max(start, earliestFinish.get(dep) ?? 0)
+    const finish = start + node.durationMin
+    if (!Number.isFinite(finish)) {
+      throw new Error('Hybrid DAG schedule duration exceeds the supported numeric range')
+    }
+    earliestStart.set(id, start)
+    earliestFinish.set(id, finish)
+    makespanMinutes = Math.max(makespanMinutes, finish)
   }
 
-  const makespanMinutes = Math.max(...Array.from(ef.values()))
-
-  // Backward pass: LF, LS
-  const lf = new Map<string, number>()
-  const ls = new Map<string, number>()
+  const latestStart = new Map<string, number>()
   for (let i = topo.length - 1; i >= 0; i -= 1) {
     const id = topo[i]
     const node = byId.get(id)!
     const children = dependents.get(id) ?? []
-    const latestFinish =
-      children.length === 0
-        ? makespanMinutes
-        : Math.min(...children.map((c) => ls.get(c) ?? makespanMinutes))
-    lf.set(id, latestFinish)
-    ls.set(id, latestFinish - node.durationMin)
+    let latestFinish = makespanMinutes
+    if (children.length > 0) {
+      latestFinish = Number.POSITIVE_INFINITY
+      for (const child of children) latestFinish = Math.min(latestFinish, latestStart.get(child) ?? makespanMinutes)
+    }
+    latestStart.set(id, latestFinish - node.durationMin)
+  }
+
+  const totalFloat = new Map<string, number>()
+  const slackNodes: HybridCpmSchedule['slackNodes'] = []
+  let criticalSink: string | undefined
+  for (const id of topo) {
+    const float = (latestStart.get(id) ?? 0) - (earliestStart.get(id) ?? 0)
+    totalFloat.set(id, float)
+    if (float === 0) {
+      if (!(dependents.get(id)?.length) && earliestFinish.get(id) === makespanMinutes) criticalSink = id
+    } else {
+      slackNodes.push({ id, totalFloatMinutes: float, assignedDelayMinutes: 0 })
+    }
   }
 
   const criticalPath: string[] = []
-  const slackNodes: HybridCpmSchedule['slackNodes'] = []
-
-  for (const id of topo) {
-    const totalFloat = (ls.get(id) ?? 0) - (es.get(id) ?? 0)
-    if (totalFloat === 0) {
-      criticalPath.push(id)
-    } else {
-      slackNodes.push({
-        id,
-        totalFloatMinutes: totalFloat,
-        assignedDelayMinutes: 0,
-      })
-    }
+  while (criticalSink !== undefined) {
+    criticalPath.push(criticalSink)
+    const node = byId.get(criticalSink)!
+    criticalSink = node.dependsOn.find((dep) =>
+      totalFloat.get(dep) === 0 && earliestFinish.get(dep) === earliestStart.get(node.id),
+    )
   }
+  criticalPath.reverse()
 
   return { makespanMinutes, criticalPath, slackNodes }
 }
@@ -354,8 +460,10 @@ export function computeHybridCpmSchedule(dagNodes: HybridDagNode[]): HybridCpmSc
  * Translates probe_qpu_coherence + Workspace Apps Script V8 metadata into the
  * canonical POST /api/v1/ci/authorize payload (Law 2: Provider Isolation).
  */
-export function translateProbeToAuthorizeRequest(input: QuantumAuthorizeInput) {
-  const cpmSchedule = input.dagNodes ? computeHybridCpmSchedule(input.dagNodes) : null
+export function translateProbeToAuthorizeRequest(
+  input: QuantumAuthorizeInput,
+  cpmSchedule = input.dagNodes ? computeHybridCpmSchedule(input.dagNodes) : null,
+) {
   const computedDVioZero = computeCounterfactualViolation(
     input.probe.optical_metrics.outer_cycles_m,
     input.probe.optical_metrics.inner_cycles_n,
@@ -410,6 +518,7 @@ export function translateProbeToAuthorizeRequest(input: QuantumAuthorizeInput) {
 export function buildFailClosedOpticalDenyResponse(
   input: QuantumAuthorizeInput,
   verdict: Extract<OpticalGuardrailVerdict, { admissible: false }>,
+  cpmSchedule = input.dagNodes ? computeHybridCpmSchedule(input.dagNodes) : null,
 ) {
   const decisionFrameId = `df_opt_deny_${crypto.randomBytes(8).toString('hex')}`
   const proofHash = `sha256:${crypto
@@ -426,7 +535,7 @@ export function buildFailClosedOpticalDenyResponse(
     decisionEnvelope: {
       action: 'deny' as const,
       selectedZone: input.probe.target_qpu_id,
-      cpmSchedule: input.dagNodes ? computeHybridCpmSchedule(input.dagNodes) : undefined,
+      cpmSchedule: cpmSchedule ?? undefined,
     },
     policyTrace: {
       governanceSource: 'SEKED_INTERNAL_V1',

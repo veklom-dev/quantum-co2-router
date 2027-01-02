@@ -19,7 +19,7 @@ import {
   type CounterfactualProbeResult,
 } from '../src/lib/adapters/quantum-counterfactual'
 
-const FIXED_NOW_MS = Date.parse('2026-12-25T22:00:00.000Z')
+const FIXED_NOW_MS = Date.now()
 
 // 1. Wildfeuer Parasitic-Loss Zeno Bounds (exact deterministic table)
 const zenoBounds = [1e-2, 1e-3, 1e-4].map((epsilon) => ({
@@ -64,7 +64,10 @@ const baseProbe: CounterfactualProbeResult = {
     t2_star_us: 1.7,
     passive_heat_reduction_factor: 1000,
   },
-  provenance: { spdc_source_id: 'spdc-herald-iad-01', observed_at: '2026-12-25T21:59:55.000Z' },
+  provenance: {
+    spdc_source_id: 'spdc-herald-iad-01',
+    observed_at: new Date(FIXED_NOW_MS - 5_000).toISOString(),
+  },
 }
 
 const healthyVerdict = evaluateOpticalGuardrail(baseProbe, { nowMs: FIXED_NOW_MS })

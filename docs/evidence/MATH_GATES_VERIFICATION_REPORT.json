@@ -1,6 +1,6 @@
 {
   "schema": "co2router.math-gates-verification.v1",
-  "generatedAt": "2026-12-28T17:40:00.000Z",
+  "generatedAt": "2027-01-02T01:26:11.366Z",
   "seed": 20261228,
   "trialsPerGate": 1000,
   "gates": {
@@ -14,10 +14,10 @@
       "connectionStatus": "Implemented in ecobe-mvp/src/lib/math/formal-primitives.ts; pending wire-in to live hosted ecobe-engine",
       "perf": {
         "iterations": 1000,
-        "p50Us": 9.4,
-        "p95Us": 17.8,
-        "p99Us": 153,
-        "opsPerSec": 41466
+        "p50Us": 8.3,
+        "p95Us": 24.8,
+        "p99Us": 317.7,
+        "opsPerSec": 48037
       },
       "remainsUnproven": "Machine-checked Lean/SMT proof of full engine decision path & live multi-region production SLO comparison"
     },
@@ -30,10 +30,10 @@
       "connectionStatus": "Implemented in ecobe-mvp/src/lib/math/formal-primitives.ts; pending wire-in to live hosted ecobe-engine",
       "perf": {
         "iterations": 1000,
-        "p50Us": 5.6,
-        "p95Us": 25.9,
-        "p99Us": 163.4,
-        "opsPerSec": 50586
+        "p50Us": 4.8,
+        "p95Us": 24.2,
+        "p99Us": 152.1,
+        "opsPerSec": 72435
       },
       "remainsUnproven": "Cross-runtime serialization parity across Rust/Postgres/JS under live production load"
     },
@@ -46,10 +46,10 @@
       "connectionStatus": "Implemented in ecobe-mvp/src/lib/math/formal-primitives.ts; mirrors existing fail-closed broker/adapter posture",
       "perf": {
         "iterations": 1000,
-        "p50Us": 1.9,
-        "p95Us": 24.8,
-        "p99Us": 152.3,
-        "opsPerSec": 46748
+        "p50Us": 1.5,
+        "p95Us": 13.7,
+        "p99Us": 116.9,
+        "opsPerSec": 133189
       },
       "remainsUnproven": "Formal Lean/TLA+ proof of interrupted distributed execution across network partitions"
     },
@@ -62,13 +62,13 @@
       "connectionStatus": "Implemented in ecobe-mvp/src/lib/math/formal-primitives.ts; complements x402 transactional settlement tests",
       "perf": {
         "iterations": 1000,
-        "p50Us": 3.8,
-        "p95Us": 16.4,
-        "p99Us": 111.6,
-        "opsPerSec": 86161
+        "p50Us": 3.6,
+        "p95Us": 9.8,
+        "p99Us": 24,
+        "opsPerSec": 179772
       },
       "remainsUnproven": "General mathematical conservation theorem in Lean/SMT (unit/property tests verify finite samples only)"
     }
   },
-  "receiptSha256": "c9c881c3033748670096522e86f2a5fdda9e56b5131e784f0db63d815b8948c0"
+  "receiptSha256": "838a58a1da41970764bcf57b90de688119b6c8b38fe4fb46c68f32ce034409fb"
 }

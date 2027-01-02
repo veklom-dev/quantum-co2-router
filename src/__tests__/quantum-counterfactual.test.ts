@@ -8,6 +8,9 @@ import {
   computeMaxInterrogationsPerAbsorbedPhoton,
   computeOptimalZenoCycles,
   evaluateOpticalGuardrail,
+  isQuantumAuthorizeInput,
+  MAX_HYBRID_DAG_NODES,
+  parseQuantumAuthorizeInput,
   translateProbeToAuthorizeRequest,
   type CounterfactualProbeResult,
   type HybridDagNode,
@@ -144,6 +147,45 @@ test('computes hybrid classical-quantum CPM schedule isolating TF=0 QPU critical
   assert.deepEqual(schedule.slackNodes, [
     { id: 'D_Classical_Batch', totalFloatMinutes: 4, assignedDelayMinutes: 0 },
   ])
+})
+
+test('rejects invalid and oversized dependency graphs without producing a schedule', () => {
+  assert.throws(() => computeHybridCpmSchedule([
+    { id: 'duplicate', durationMin: 1, dependsOn: [] },
+    { id: 'duplicate', durationMin: 1, dependsOn: [] },
+  ]), /unique, valid nodes/)
+  assert.throws(() => computeHybridCpmSchedule([
+    { id: 'negative', durationMin: -1, dependsOn: [] },
+  ]), /unique, valid nodes/)
+  assert.throws(() => computeHybridCpmSchedule([
+    { id: 'a', durationMin: 1, dependsOn: ['missing'] },
+  ]), /Unknown DAG dependency/)
+  assert.throws(() => computeHybridCpmSchedule(
+    Array.from({ length: MAX_HYBRID_DAG_NODES + 1 }, (_, index) => ({
+      id: `node-${index}`,
+      durationMin: 1,
+      dependsOn: [],
+    })),
+  ), /at most/)
+})
+
+test('validates quantum payload shapes and rejects client-controlled freshness or thresholds', () => {
+  const input = {
+    requestId: 'request-1',
+    idempotencyKey: 'key-1',
+    caller: { source: 'test' },
+    probe: makeHealthyProbe(),
+  }
+  assert.equal(isQuantumAuthorizeInput(input), true)
+  assert.equal(isQuantumAuthorizeInput({ ...input, nowMs: NOW_MS }), false)
+  assert.equal(isQuantumAuthorizeInput({ ...input, maxDiscardRateDf: 1 }), false)
+  assert.equal(isQuantumAuthorizeInput({ ...input, minFringeVisibility: 0 }), false)
+  assert.equal(isQuantumAuthorizeInput({ ...input, probe: { ...input.probe, detector_counts: { ...input.probe.detector_counts, total_heralded_photons: 1 } } }), false)
+  assert.equal(parseQuantumAuthorizeInput({ ...input, dagNodes: [{ id: 'a', durationMin: 1, dependsOn: ['missing'] }] }), null)
+  assert.equal(parseQuantumAuthorizeInput({ ...input, dagNodes: [
+    { id: 'a', durationMin: 1, dependsOn: ['b'] },
+    { id: 'b', durationMin: 1, dependsOn: ['a'] },
+  ] }), null)
 })
 
 test('translates probe_qpu_coherence into canonical POST /api/v1/ci/authorize payload', () => {
